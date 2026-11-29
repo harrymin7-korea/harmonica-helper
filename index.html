@@ -41,6 +41,29 @@
   }
   .keyseg button.on{background:var(--blue);color:#fff;box-shadow:0 2px 8px rgba(37,99,235,.35)}
 
+  /* ---------- 소음 차단 (가까운 소리만 듣기) ---------- */
+  .noise-bar{
+    background:var(--card);border-radius:var(--radius);box-shadow:var(--shadow);
+    padding:11px 14px 12px;margin-bottom:12px;
+  }
+  .noise-head{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+  .noise-title{font-weight:800;font-size:15.5px;color:#334155;flex:0 1 auto}
+  .noise-seg{display:flex;background:#eef2f7;border-radius:13px;padding:4px;gap:4px;flex:1 1 250px}
+  .noise-seg button{
+    flex:1;font:inherit;font-weight:800;font-size:15.5px;border:0;background:transparent;color:#41506b;
+    padding:10px 4px;border-radius:10px;min-height:46px;cursor:pointer;white-space:nowrap;
+  }
+  .noise-seg button.on{background:var(--blue);color:#fff;box-shadow:0 2px 8px rgba(37,99,235,.3)}
+  .noise-hint{font-size:13.5px;color:var(--muted);font-weight:700;margin:8px 0 0;line-height:1.45}
+  .noise-meter{display:flex;align-items:center;gap:9px;margin-top:9px}
+  .nm-lab{font-size:12.5px;font-weight:800;color:#64748b;white-space:nowrap}
+  .nm-bar{position:relative;display:block;flex:1 1 auto;height:12px;border-radius:7px;background:#e8eef6;overflow:hidden}
+  .nm-fill{position:absolute;top:0;bottom:0;left:0;width:0;background:#93c5fd;border-radius:7px;transition:width .1s linear}
+  .nm-fill.ok{background:#34d399}
+  .nm-gate{position:absolute;top:0;bottom:0;left:50%;width:2px;background:#94a3b8}
+  .nm-txt{font-size:12.5px;font-weight:800;color:#64748b;flex:0 0 auto;min-width:94px;text-align:right}
+  .nm-txt.ok{color:#15803d}
+
   /* ---------- 탭 ---------- */
   .tabs{display:flex;gap:6px;background:#e2e8f0;border-radius:14px;padding:5px;margin-bottom:12px}
   .tabs button{
@@ -278,6 +301,9 @@
     .bl-dot{width:48px;height:48px;font-size:19px}
     .beat-now{font-size:14px;min-width:62px;padding:5px 11px}
     .tabs button{font-size:15.5px;padding:12px 4px}
+    .noise-title{font-size:14.5px}
+    .noise-seg button{font-size:14px;min-height:44px;padding:9px 2px}
+    .nm-txt{min-width:80px;font-size:12px}
     .btn{font-size:16px}
     .song-row .select{font-size:16px}
   }
@@ -298,6 +324,20 @@
   </header>
 
   <div class="banner" id="banner" hidden></div>
+
+  <!-- 소음 차단 — 두 탭(음정 확인기·소절 연습기)이 같은 마이크를 쓰므로 위에서 한 번만 고른다 -->
+  <div class="noise-bar">
+    <div class="noise-head">
+      <span class="noise-title">🔇 소음 차단 · 가까운 소리만 듣기</span>
+      <div class="noise-seg" id="noiseSeg" role="group" aria-label="소음 차단 단계"></div>
+    </div>
+    <p class="noise-hint" id="noiseHint">조용한 방에 맞춰 아주 작은 소리까지 잡아요.</p>
+    <div class="noise-meter">
+      <span class="nm-lab">소리 크기</span>
+      <span class="nm-bar"><span class="nm-fill" id="nmFill"></span><span class="nm-gate"></span></span>
+      <span class="nm-txt" id="nmTxt">마이크 꺼짐</span>
+    </div>
+  </div>
 
   <nav class="tabs" id="tabs">
     <button type="button" class="on" data-tab="tuner">1. 음정 확인기</button>
@@ -445,6 +485,13 @@
       <p><b>마이크 안내</b><br>
       마이크는 <b>https://</b> 주소나 <b>http://localhost</b>에서 열었을 때만 켜집니다. 파일을 그냥 두 번 눌러 열면(주소가 file://) 브라우저가 마이크를 막아요.
       그때는 화면·악보·박자 연습은 그대로 쓰시고, 소리 판정만 안 되는 상태가 됩니다.</p>
+      <p><b>소음 차단 (가까운 소리만 듣기)</b><br>
+      화면 맨 위 <b>소음 차단</b>에서 <b>조용한 곳</b>·<b>보통</b>·<b>여럿이 있을 때</b> 중 하나를 고르세요. 두 탭이 같은 마이크를 쓰므로 한 번만 고르면 둘 다에 적용됩니다.<br>
+      · <b>조용한 곳</b> — 혼자 조용한 방에서 아주 작은 소리까지 잡습니다.<br>
+      · <b>보통</b> — 집 안이나 보통 크기의 방에 맞춥니다.<br>
+      · <b>여럿이 있을 때</b> — 여럿이 모인 교실·동호회에서 옆사람 소리를 걸러 냅니다. 대신 <b>마이크 가까이에서 분명하게</b> 불어야 잡힙니다.<br>
+      고른 단계에 따라 <b>소리 크기</b> 막대가 함께 움직이며, 가운데 회색 선이 그 단계의 <b>기준선</b>입니다. 채워진 막대가 기준선을 넘으면 소리로 잡히고, 모자라면 <b>더 가까이</b>·<b>조금 더 크게</b>라고 알려 드립니다.
+      마이크는 낮은 웅성거림과 말소리 기본음을 줄이고, 잠깐 스치는 다른 소리는 무시하도록 맞춰 두었습니다.</p>
       <p><b>연습 구간 고르기</b><br>
       <b>시작</b>·<b>끝</b> 소절을 고르면 그 구간만 이어서 흐릅니다. 예를 들어 시작 3 · 끝 5로 두면 3·4·5소절이 한 번에 이어지고, <b>구간 반복 ON</b>이면 그 구간을 계속 돌려 줍니다.
       <b>[전체 곡]</b>을 누르면 처음부터 끝 소절까지이고, <b>◀ 이전 소절</b>·<b>다음 소절 ▶</b>은 지금 고른 구간을 한 소절씩 옮겨 줍니다.
@@ -498,6 +545,21 @@
   var DET_MAX_HZ = 2200;
   var BPM_MIN    = 40;
   var BPM_MAX    = 140;
+  var DET_GATE   = 0.012;   // 마이크 입력 크기 기준 (기본 = 조용한 곳)
+  var SMOOTH_FRAMES = 2;    // 새 반음은 같은 소리가 두 번 이어져야 인정
+  var CLARITY_JUMP  = 0.90; // 아주 선명한(YIN clarity 높은) 소리는 한 번에 인정
+  /* 소음 차단 단계 — gate: 이보다 입력이 작으면 소리로 치지 않는다 */
+  var NOISE_LEVELS = [
+    { id:'quiet',  label:'조용한 곳',      gate:0.012,
+      hint:'조용한 방에 맞춰 아주 작은 소리까지 잡아요.',
+      toast:'아주 작은 소리까지 잡습니다' },
+    { id:'normal', label:'보통',           gate:0.030,
+      hint:'보통 크기의 방 소음까지 견뎌요.',
+      toast:'보통 소음까지 견딥니다' },
+    { id:'crowd',  label:'여럿이 있을 때', gate:0.060,
+      hint:'여럿이 모인 곳에 맞춰, 마이크 가까이에서 분명하게 불어 주세요.',
+      toast:'마이크 가까이에서 불어 주세요' }
+  ];
   var FONT = '"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",system-ui,sans-serif';
 
   function $(id){ return document.getElementById(id); }
@@ -537,7 +599,8 @@
     loop: false,
     songId: 'soldier',
     startM: 0,         // 연습 구간 시작 소절 (0부터)
-    endM: 0            // 연습 구간 끝 소절 (0부터, 시작 이상)
+    endM: 0,           // 연습 구간 끝 소절 (0부터, 시작 이상)
+    noise: 'quiet'     // 소음 차단: 'quiet' | 'normal' | 'crowd'
   };
 
   /* =========================================================
@@ -610,6 +673,7 @@
       var m1 = (typeof s.endM === 'number') ? s.endM : m0;
       if (typeof m0 === 'number') state.startM = Math.max(0, Math.round(m0));
       if (typeof m1 === 'number') state.endM = Math.max(0, Math.round(m1));
+      if (s.noise === 'quiet' || s.noise === 'normal' || s.noise === 'crowd') state.noise = s.noise;
     } catch(e){}
   }
   function saveSettings(){
@@ -617,7 +681,7 @@
       key: state.key, bpm: state.bpm, metronome: state.metronome,
       metroSound: state.metroSound,
       playMode: state.playMode, loop: state.loop, songId: state.songId,
-      startM: state.startM, endM: state.endM
+      startM: state.startM, endM: state.endM, noise: state.noise
     }));
   }
   function loadCustomSongs(){
@@ -654,9 +718,106 @@
   }
 
   /* =========================================================
+     소음 차단 (가까운 소리만 듣기)
+     두 탭이 같은 마이크를 쓰므로, 단계는 한 곳에서만 고르고
+     피치 검출의 입력 크기 기준(RMS gate)을 바꾼다.
+     ========================================================= */
+  function noisePreset(id){
+    for (var i = 0; i < NOISE_LEVELS.length; i++) if (NOISE_LEVELS[i].id === id) return NOISE_LEVELS[i];
+    return NOISE_LEVELS[0];
+  }
+  function noiseGate(){ return noisePreset(state.noise).gate; }
+
+  function buildNoiseSeg(){
+    var seg = $('noiseSeg');
+    if (!seg) return;
+    seg.innerHTML = '';
+    for (var i = 0; i < NOISE_LEVELS.length; i++){
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.setAttribute('data-noise', NOISE_LEVELS[i].id);
+      b.setAttribute('aria-pressed', 'false');
+      b.textContent = NOISE_LEVELS[i].label;
+      seg.appendChild(b);
+    }
+  }
+
+  var nmSig = null;
+  function updateNoiseMeter(){
+    var fill = $('nmFill'), tx = $('nmTxt');
+    if (!fill || !tx) return;
+    var gate = noiseGate();
+    var live = !!mic.running;
+    var lvl = live ? (mic.level || 0) : 0;
+    var pct = clamp(Math.round((lvl / (gate * 2)) * 100), 0, 100);
+    var ok = live && lvl >= gate;
+    var word;
+    if (!live) word = '마이크 꺼짐';
+    else if (ok) word = '기준 넘음 ✓';
+    else if (lvl >= gate * 0.6) word = '조금 더 크게';
+    else word = '더 가까이';
+    var sig = pct + '|' + word;
+    if (sig === nmSig) return;
+    nmSig = sig;
+    fill.style.width = pct + '%';
+    fill.className = 'nm-fill' + (ok ? ' ok' : '');
+    tx.textContent = word;
+    tx.className = 'nm-txt' + (ok ? ' ok' : '');
+  }
+
+  function updateNoiseUI(){
+    var p = noisePreset(state.noise);
+    var seg = $('noiseSeg');
+    if (seg){
+      var bs = seg.getElementsByTagName('button');
+      for (var i = 0; i < bs.length; i++){
+        var on = bs[i].getAttribute('data-noise') === p.id;
+        bs[i].className = on ? 'on' : '';
+        bs[i].setAttribute('aria-pressed', on ? 'true' : 'false');
+      }
+    }
+    var h = $('noiseHint');
+    if (h) h.textContent = p.hint;
+    nmSig = null;
+    updateNoiseMeter();
+  }
+
+  function setNoise(id, silent){
+    var p = noisePreset(id);
+    state.noise = p.id;
+    updateNoiseUI();
+    saveSettings();
+    if (!silent) showToast('소음 차단 · ' + p.label + ' — ' + p.toast);
+  }
+
+  /* =========================================================
      오디오 (마이크 · 메트로놈)
      ========================================================= */
-  var mic = { ctx:null, stream:null, analyser:null, buf:null, running:false, timer:null };
+  var mic = { ctx:null, stream:null, analyser:null, buf:null, running:false, timer:null,
+              level:0, filters:null };
+
+  /* 저음 웅성거림·말소리 기본음을 줄이는 대역 통과 (160Hz~2400Hz).
+     만들 수 없는 브라우저에서는 필터 없이 그대로 연결한다. */
+  function connectFilters(ctx, src, an){
+    try {
+      if (!ctx.createBiquadFilter) { src.connect(an); return null; }
+      var hp = ctx.createBiquadFilter();
+      hp.type = 'highpass';
+      hp.frequency.value = 160;
+      if (hp.Q) hp.Q.value = 0.7;
+      var lp = ctx.createBiquadFilter();
+      lp.type = 'lowpass';
+      lp.frequency.value = 2400;
+      if (lp.Q) lp.Q.value = 0.7;
+      src.connect(hp);
+      hp.connect(lp);
+      lp.connect(an);
+      return [hp, lp];
+    } catch(e){
+      try { src.connect(an); } catch(e2){}
+      return null;
+    }
+  }
 
   function audioCtx(){
     if (!mic.ctx){
@@ -681,7 +842,10 @@
     b2.className = 'btn btn-toggle' + (live ? ' btn-true' : '');
     if (!live){
       track.cur = null; track.hist.length = 0; track.stable = 0;
+      track.cand = null; track.candN = 0;
+      mic.level = 0;
     }
+    updateNoiseMeter();
   }
 
   function startMic(){
@@ -702,9 +866,10 @@
       var an = ctx.createAnalyser();
       an.fftSize = 2048;
       an.smoothingTimeConstant = 0;
-      src.connect(an);
+      mic.filters = connectFilters(ctx, src, an);
       mic.analyser = an;
       mic.buf = new Float32Array(an.fftSize);
+      mic.level = 0;
       mic.running = true;
       updateMicUI();
       hideBanner();
@@ -748,14 +913,26 @@
       for (var i = 0; i < ts.length; i++) { try { ts[i].stop(); } catch(e){} }
     }
     mic.stream = null; mic.analyser = null; mic.running = false;
+    mic.filters = null; mic.level = 0;
     updateMicUI();
   }
 
   function toggleMic(){ if (mic.running) stopMic(); else startMic(); }
 
-  /* ---------- 피치 검출 (YIN 방식: 차분함수 + 누적평균 정규화) ---------- */
-  function detectPitch(buf, sr){
+  /* ---------- 피치 검출 (YIN 방식: 차분함수 + 누적평균 정규화) ----------
+     gate: 이보다 입력이 작으면 소리로 치지 않는다 (소음 차단 단계에서 넘어옴) */
+  function frameRms(buf){
+    var n = buf.length, mean = 0, i, v;
+    for (i = 0; i < n; i++) mean += buf[i];
+    mean = mean / n;
+    var s = 0;
+    for (i = 0; i < n; i++){ v = buf[i] - mean; s += v * v; }
+    return Math.sqrt(s / n);
+  }
+
+  function detectPitch(buf, sr, gate){
     var n = buf.length, i, j;
+    if (gate == null) gate = DET_GATE;
     var mean = 0;
     for (i = 0; i < n; i++) mean += buf[i];
     mean = mean / n;
@@ -768,7 +945,7 @@
       rms += v * v;
     }
     rms = Math.sqrt(rms / n);
-    if (rms < 0.010) return null;             // 잡음 게이트
+    if (rms < gate) return null;              // 잡음 게이트 (소음 차단 단계별 기준)
 
     var minLag = Math.max(2, Math.floor(sr / DET_MAX_HZ));
     var maxLag = Math.min(n - 2, Math.floor(sr / DET_MIN_HZ));
@@ -844,47 +1021,82 @@
     return { freq: freq, rms: rms, clarity: 1 - dn[picked] };
   }
 
-  var track = { hist: [], cur: null, lastVoiced: -100, stable: 0 };
+  var track = { hist: [], cur: null, lastVoiced: -100, stable: 0, cand: null, candN: 0 };
 
   function analyzePitch(){
     if (!mic.running || !mic.analyser) return;
     mic.analyser.getFloatTimeDomainData(mic.buf);
-    var res = detectPitch(mic.buf, mic.ctx.sampleRate);
-    var t = nowS();
+    mic.level = frameRms(mic.buf);
+    var gate = noiseGate();
+    var res = detectPitch(mic.buf, mic.ctx.sampleRate, gate);
+    applyPitch(res, nowS(), gate);
+  }
+
+  /* ---------- 피치 안정화 ----------
+     새 반음은 같은 소리가 두 번(SMOOTH_FRAMES) 이어지거나, 아주 선명한(YIN clarity 높은)
+     소리일 때만 인정한다. 그 전까지는 이전 음을 그대로 유지해, 옆자리에서 잠간 새어 온
+     소리에 음정이 깜박이거나 연습 판정이 잘못 나지 않게 한다. */
+  function applyPitch(res, t, gate){
+    if (t == null) t = nowS();
+    if (gate == null) gate = noiseGate();
 
     if (!res){
-      if (t - track.lastVoiced > 0.7){ track.cur = null; track.hist.length = 0; track.stable = 0; }
-      return;
+      track.cand = null; track.candN = 0;
+      if (t - track.lastVoiced > 0.7){
+        track.cur = null; track.hist.length = 0; track.stable = 0;
+      }
+      return null;
     }
+
+    var midi = hzToMidi(res.freq);
+    var rmidi = Math.round(midi);
+    var cur = track.cur;
+    var same = !!cur && cur.midi === rmidi;
+    var strong = (typeof res.clarity === 'number' && res.clarity >= CLARITY_JUMP) &&
+                 (typeof res.rms !== 'number' || res.rms >= gate * 1.25);
+    var accept = false;
+
+    if (same || strong){
+      accept = true;
+      track.cand = null; track.candN = 0;
+    } else {
+      if (track.cand === rmidi) track.candN += 1;
+      else { track.cand = rmidi; track.candN = 1; }
+      if (track.candN >= SMOOTH_FRAMES){
+        accept = true;
+        track.cand = null; track.candN = 0;
+      }
+    }
+    if (!accept) return null;                 // 잠간 스친 소리는 버리고 이전 음 유지
+
+    if (!same) track.hist.length = 0;         // 새 음으로 넘어가면 이전 음 중간값을 섞지 않는다
     track.lastVoiced = t;
+
     track.hist.push(res.freq);
     if (track.hist.length > 5) track.hist.shift();
     var hz = median(track.hist);
 
-    var midi = hzToMidi(hz);
-    var nominal = midi + (state.key === 'G' ? 5 : 0);   // G키 악기: 실제 소리 → C키 악보 음
+    var midi2 = hzToMidi(hz);
+    var nominal = midi2 + (state.key === 'G' ? 5 : 0);   // G키 악기: 실제 소리 → C키 악보 음
     var rounded = Math.round(nominal);
     var oct = Math.floor((rounded - 60) / 12);          // C4 = 0
     var pc = ((rounded % 12) + 12) % 12;
     var deg = PC2DEG[pc] || 0;
-    var cents = (midi - Math.round(midi)) * 100;
+    var cents = (midi2 - Math.round(midi2)) * 100;
 
-    if (track.cur && track.cur.deg === deg && deg > 0 && Math.abs(track.cur.midi - Math.round(midi)) <= 1){
-      track.stable = Math.min(track.stable + 1, 8);
-    } else {
-      track.stable = (track.cur && track.cur.deg === deg) ? 1 : 0;
-    }
+    track.stable = same ? Math.min(track.stable + 1, 8) : SMOOTH_FRAMES;
 
     track.cur = {
       deg: deg,
       oct: oct,
-      midi: Math.round(midi),
+      midi: Math.round(midi2),
       cents: cents,
       hz: hz,
-      name: midiName(Math.round(midi)),
+      name: midiName(Math.round(midi2)),
       t: t,
       on: track.stable >= 2
     };
+    return track.cur;
   }
 
   function liveNote(){
@@ -2014,6 +2226,12 @@
     $('micBtn').addEventListener('click', toggleMic);
     $('micBtn2').addEventListener('click', toggleMic);
 
+    // 소음 차단 단계
+    $('noiseSeg').addEventListener('click', function(e){
+      var t = e.target;
+      if (t && t.getAttribute && t.getAttribute('data-noise')) setNoise(t.getAttribute('data-noise'));
+    });
+
     // 곡
     $('songSel').addEventListener('change', function(e){ selectSong(e.target.value); });
     $('addSongBtn').addEventListener('click', openModal);
@@ -2089,6 +2307,7 @@
 
     uiTick = (uiTick + 1) % 3;
     if (uiTick === 0 && state.tab === 'tuner') updateTunerUI();
+    if (uiTick === 0) updateNoiseMeter();
   }
 
   /* =========================================================
@@ -2104,6 +2323,7 @@
     buildHoles();
     buildBeatDots();
     buildBeatLights();
+    buildNoiseSeg();
     renderSongSelect();
     refreshMeasureNav();
     setKey(state.key, true);
@@ -2113,6 +2333,7 @@
     setTab('tuner');
     updateBeatSoundBtn();
     updateBeatUI(true);
+    updateNoiseUI();
     updateMicUI();
     updateStartBtn();
     updateAccuracy();
@@ -2148,6 +2369,17 @@
       stopTunerMetro: stopTunerMetro,
       setBeatSound: setBeatSound,
       updateBeatUI: updateBeatUI,
+      noiseLevels: NOISE_LEVELS,
+      noisePreset: noisePreset,
+      noiseGate: noiseGate,
+      setNoise: setNoise,
+      updateNoiseUI: updateNoiseUI,
+      updateNoiseMeter: updateNoiseMeter,
+      applyPitch: applyPitch,
+      frameRms: frameRms,
+      liveNote: liveNote,
+      loadSettings: loadSettings,
+      saveSettings: saveSettings,
       bpmMin: BPM_MIN,
       bpmMax: BPM_MAX,
       _metro: metro,
