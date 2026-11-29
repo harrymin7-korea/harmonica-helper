@@ -147,8 +147,9 @@
   .range-row{gap:8px}
   .range-row .lbl{white-space:nowrap}
   .range-lbl{font-weight:700;color:#64748b}
+  .range-group{display:flex;align-items:center;gap:7px;flex:1 1 auto;min-width:0}
   .range-sel{
-    flex:1 1 104px;min-width:98px;font:inherit;font-weight:800;font-size:16.5px;padding:12px 8px;
+    flex:1 1 84px;min-width:82px;font:inherit;font-weight:800;font-size:16.5px;padding:12px 8px;
     border-radius:12px;border:1.5px solid #d5dee9;background:#fff;color:#0f172a;min-height:52px;
   }
   .range-sel.on{border-color:#93c5fd;background:#f0f7ff}
@@ -317,11 +318,15 @@
 
       <div class="row range-row">
         <span class="lbl">연습 구간</span>
-        <span class="lbl range-lbl">시작</span>
-        <select class="range-sel" id="startSel" aria-label="시작 소절"></select>
+        <span class="range-group">
+          <span class="lbl range-lbl">시작</span>
+          <select class="range-sel" id="startSel" aria-label="시작 소절"></select>
+        </span>
         <span class="range-sep">~</span>
-        <span class="lbl range-lbl">끝</span>
-        <select class="range-sel" id="endSel" aria-label="끝 소절"></select>
+        <span class="range-group">
+          <span class="lbl range-lbl">끝</span>
+          <select class="range-sel" id="endSel" aria-label="끝 소절"></select>
+        </span>
         <button type="button" class="btn btn-ghost" id="allBtn" aria-pressed="false">전체 곡</button>
       </div>
       <p class="range-hint" id="rangeHint">고른 구간만 이어서 흐릅니다. 한 소절만 할 때는 시작과 끝을 같게 두세요.</p>
