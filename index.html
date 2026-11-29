@@ -1436,16 +1436,16 @@
       ctx.strokeStyle = 'rgba(147,197,253,.45)';
       ctx.lineWidth = 2;
       ctx.beginPath();
-      ctx.moveTo(Math.round(x) + 0.5, 24);
+      ctx.moveTo(Math.round(x) + 0.5, 26);
       ctx.lineTo(Math.round(x) + 0.5, h - 24);
       ctx.stroke();
       if (ctx.setLineDash) ctx.setLineDash([]);
       ctx.restore();
       ctx.textAlign = 'left';
       ctx.textBaseline = 'middle';
-      ctx.font = '800 11px ' + FONT;
-      ctx.fillStyle = '#8fb0d6';
-      ctx.fillText(label, x + 5, 16);
+      ctx.font = '800 11.5px ' + FONT;
+      ctx.fillStyle = '#93b3d8';
+      ctx.fillText(label, x + 5, 27);
     }
 
     // 위쪽 안내문 (오르쪽 정렬 — 소절 이름 자리를 비워 둠)
